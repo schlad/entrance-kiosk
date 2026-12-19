@@ -36,7 +36,7 @@ function sunnyWeather(): Weather {
     current: {
       time: now, temperature_2m: temp[i] ?? 24, apparent_temperature: feel[i] ?? 25,
       relative_humidity_2m: 45, weather_code: 0, wind_speed_10m: 9, wind_gusts_10m: 18,
-      is_day: isDay[i] ?? 1,
+      is_day: isDay[i] ?? 1, cloud_cover: 5,
     },
     hourly: { time, temperature_2m: temp, apparent_temperature: feel, precipitation_probability: rain, weather_code: time.map(() => 0), is_day: isDay },
     daily: {

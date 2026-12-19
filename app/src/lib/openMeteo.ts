@@ -7,7 +7,7 @@ export interface Weather {
   current: {
     time: string; temperature_2m: number; apparent_temperature: number;
     relative_humidity_2m: number; weather_code: number; wind_speed_10m: number;
-    wind_gusts_10m: number; is_day: number;
+    wind_gusts_10m: number; is_day: number; cloud_cover?: number;
   };
   hourly: {
     time: string[]; temperature_2m: number[]; apparent_temperature: number[];
@@ -31,7 +31,7 @@ export interface Air {
 const tz = encodeURIComponent(TZ);
 export const WEATHER_URL =
   `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=${tz}&forecast_days=6` +
-  "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day" +
+  "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day,cloud_cover" +
   "&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,is_day" +
   "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset";
 export const AIR_URL =
