@@ -12,8 +12,8 @@ import AirDetail from "./components/AirDetail";
 import Hero from "./components/Hero";
 import DayColumns from "./components/DayColumns";
 
-// ?look=horizon previews the proposed redesign
-const HORIZON = new URLSearchParams(location.search).get("look") === "horizon";
+// Horizon is the default look; ?look=classic shows the earlier one
+const HORIZON = new URLSearchParams(location.search).get("look") !== "classic";
 if (HORIZON) document.documentElement.dataset.look = "horizon";
 
 type View = "home" | "air";

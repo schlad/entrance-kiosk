@@ -515,7 +515,7 @@ body.idle { cursor: none; }
 }
 
 /* ======================================================================
-   Horizon look (proposal, ?look=horizon). The sun's path across today is
+   Horizon look (default; ?look=classic turns it off). The sun's path across today is
    the hero; the temperature stands under it. Same single type family,
    personality from size and weight contrast. Only the sky moves, slowly.
    ====================================================================== */
