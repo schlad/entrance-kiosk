@@ -1,0 +1,68 @@
+import { useEffect } from "react";
+import { PLACE } from "./config";
+import { AIR_URL, WEATHER_URL, useFeed, useNow, type Air, type Weather } from "./lib/openMeteo";
+import { SKIES, skyFor } from "./lib/sky";
+import { clockFmt, dateFmt, localIso } from "./lib/time";
+import { describe } from "./lib/weather";
+import Now from "./components/Now";
+import Days from "./components/Days";
+import DayChart from "./components/DayChart";
+import { AirTile, HomeTile, SunTile } from "./components/Tiles";
+
+export default function App() {
+  const now = useNow();
+  const weather = useFeed<Weather>(WEATHER_URL);
+  const air = useFeed<Air>(AIR_URL);
+  const w = weather.data;
+  const nowIso = localIso(now);
+
+  // ?sky=dusk previews a sky on a computer
+  const forced = new URLSearchParams(location.search).get("sky");
+  const kind = w ? describe(w.current.weather_code)[1] : "clear";
+  const sky = (SKIES as string[]).includes(forced ?? "") ? forced!
+    : w ? skyFor(nowIso, w.daily.sunrise[0], w.daily.sunset[0], !["clear", "partly"].includes(kind)) : "night";
+
+  useEffect(() => { document.documentElement.dataset.sky = sky; }, [sky]);
+
+  const failing = [weather.failing && "forecast", air.failing && "air quality"].filter(Boolean);
+  const updated = weather.updatedAt ? clockFmt.format(weather.updatedAt) : null;
+
+  return (
+    <>
+      <div className="sky" aria-hidden="true">
+        {SKIES.map((s) => <div key={s} className={`sky-layer sky-${s}`} data-on={s === sky} />)}
+      </div>
+      <div className="screen">
+        <header className="top">
+          <p className="clock">{clockFmt.format(now)}</p>
+          <p className="date">{dateFmt.format(now)}<span>{PLACE}</span></p>
+        </header>
+
+        {w ? (
+          <>
+            <main className="middle">
+              <Now w={w} nowIso={nowIso} />
+              <Days w={w} />
+            </main>
+            <DayChart w={w} nowIso={nowIso} />
+            <footer className="tiles">
+              <AirTile air={air.data} />
+              <SunTile w={w} />
+              <HomeTile />
+            </footer>
+          </>
+        ) : (
+          <main className="waiting">
+            {weather.failing ? "Can't reach the forecast service. Trying again every minute." : "Loading the forecast…"}
+          </main>
+        )}
+
+        <p className={failing.length ? "status status-err" : "status"}>
+          {failing.length
+            ? `Can't reach the ${failing.join(" and ")} service, trying again every minute${updated ? `. Showing data from ${updated}` : ""}.`
+            : updated ? `Updated at ${updated}. Forecast and air quality by Open-Meteo.` : ""}
+        </p>
+      </div>
+    </>
+  );
+}
