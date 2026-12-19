@@ -1,3 +1,4 @@
+import { press } from "../lib/press";
 import type { Air, Weather } from "../lib/openMeteo";
 import { BANDS, band, scalePos } from "../lib/air";
 import { hhmm, minutes } from "../lib/time";
@@ -7,7 +8,7 @@ export function AirTile({ air, onOpen }: { air: Air | null; onOpen: () => void }
   if (!air) return <section className="tile"><h2>Air quality</h2><p className="tile-wait">Waiting for air quality data…</p></section>;
   const c = air.current, b = band(c.european_aqi), info = BANDS[b];
   return (
-    <button type="button" className="tile tile-button" onClick={onOpen} aria-label={`Air quality: ${info.name}. Show details`}>
+    <button type="button" className="tile tile-button" {...press(onOpen)} aria-label={`Air quality: ${info.name}. Show details`}>
       <span className="tile-title">Air quality <span className="more">Tap for details</span></span>
       <span className="tile-figure">
         <span className="swatch" style={{ background: info.color }} aria-hidden="true" />

@@ -776,3 +776,22 @@ text.sky-needs-binoculars, text.sky-needs-telescope { font-weight: 500; }
   border-radius: 1rem;
   vertical-align: 0.15em;
 }
+
+/* the menu button as × while a screen is open: same quiet weight, full ink so it reads as the way out */
+.menu-btn[data-open="true"] { opacity: 1; color: var(--ink); }
+.menu-btn[data-open="true"] svg { stroke-width: 1.6; }
+
+/* ---------- touch log ---------- */
+
+.log-view { grid-template-rows: auto minmax(0, 1fr); }
+.log-now { margin-left: auto; font-size: 1.6rem; color: var(--muted); }
+.log-now b { color: var(--ink); font-size: 2rem; }
+.log-list {
+  list-style: none;
+  min-height: 0;
+  overflow: hidden;
+  font: 1.15rem/1.55 ui-monospace, "DejaVu Sans Mono", monospace;
+  color: var(--muted);
+}
+.log-list li.err { color: var(--warn); }
+.log-list time { color: var(--ink); margin-right: 1rem; }

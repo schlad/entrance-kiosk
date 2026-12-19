@@ -1,3 +1,4 @@
+import { press } from "../lib/press";
 import { useEffect, useState } from "react";
 import type { Air } from "../lib/openMeteo";
 import { AQI_LIMITS, BANDS, band, scalePos, type Measure } from "../lib/air";
@@ -36,7 +37,7 @@ export default function AirDetail({ air, nowIso, onBack }: { air: Air; nowIso: s
   return (
     <main className="air-view" aria-label="Air quality details">
       <div className="ad-head">
-        <button type="button" className="back" onClick={onBack}>
+        <button type="button" className="back" {...press(onBack)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           Back
         </button>

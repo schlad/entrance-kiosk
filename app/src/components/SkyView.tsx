@@ -1,3 +1,4 @@
+import { press } from "../lib/press";
 import { useMemo } from "react";
 import type { Weather } from "../lib/openMeteo";
 import { compass, darkness, moonPhaseName, skyNow, type Place } from "../lib/astro";
@@ -97,7 +98,7 @@ export default function SkyView({ w, now, onBack }: { w: Weather; now: Date; onB
   return (
     <div className="air-view sky-view">
       <div className="ad-head">
-        <button type="button" className="back" onClick={onBack}>
+        <button type="button" className="back" {...press(onBack)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           Back
         </button>

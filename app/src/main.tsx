@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/schibsted-grotesk";
 import "./styles.css";
+import "./lib/taplog";
 import App from "./App";
 
 createRoot(document.getElementById("root")!).render(

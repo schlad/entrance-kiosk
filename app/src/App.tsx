@@ -9,6 +9,8 @@ import Days from "./components/Days";
 import DayChart from "./components/DayChart";
 import { AirTile, HomeTile, SunTile } from "./components/Tiles";
 import AirDetail from "./components/AirDetail";
+import TapLog from "./components/TapLog";
+import { press } from "./lib/press";
 import Advanced from "./components/Advanced";
 import SkyView from "./components/SkyView";
 import Hero from "./components/Hero";
@@ -18,7 +20,8 @@ import DayColumns from "./components/DayColumns";
 const HORIZON = new URLSearchParams(location.search).get("look") !== "classic";
 if (HORIZON) document.documentElement.dataset.look = "horizon";
 
-type View = "home" | "air" | "menu" | "sky";
+type View = "home" | "air" | "menu" | "sky" | "log";
+const VIEWS: View[] = ["air", "menu", "sky", "log"];
 const BACK_AFTER = 60e3;   // a detail screen returns to the overview after a minute untouched
 
 export default function App() {
@@ -36,16 +39,23 @@ export default function App() {
 
   useEffect(() => { document.documentElement.dataset.sky = sky; }, [sky]);
 
-  // ?view=air, ?view=menu or ?view=sky opens that screen directly, for previewing on a computer
-  const [view, setView] = useState<View>(() => {
-    const v = new URLSearchParams(location.search).get("view");
-    return v === "air" || v === "menu" || v === "sky" ? v : "home";
+  // The screens opened so far, the main screen first: Back goes one step back,
+  // the × next to the clock closes everything. ?view=sky (or air, menu, log) opens
+  // that screen directly, for previewing on a computer.
+  const [trail, setTrail] = useState<View[]>(() => {
+    const v = new URLSearchParams(location.search).get("view") as View;
+    return VIEWS.includes(v) ? (v === "menu" || v === "air" ? ["home", v] : ["home", "menu", v]) : ["home"];
   });
+  const view = trail[trail.length - 1];
+  const open = (v: View) => setTrail((t) => (t[t.length - 1] === v ? t : [...t, v]));
+  const back = () => setTrail((t) => (t.length > 1 ? t.slice(0, -1) : t));
+  const close = () => setTrail(["home"]);
+
   useEffect(() => {
     if (view === "home") return;
-    let t = window.setTimeout(() => setView("home"), BACK_AFTER);
-    const touched = () => { clearTimeout(t); t = window.setTimeout(() => setView("home"), BACK_AFTER); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setView("home"); };
+    let t = window.setTimeout(close, BACK_AFTER);
+    const touched = () => { clearTimeout(t); t = window.setTimeout(close, BACK_AFTER); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") back(); };
     addEventListener("pointerdown", touched);
     addEventListener("keydown", key);
     return () => { clearTimeout(t); removeEventListener("pointerdown", touched); removeEventListener("keydown", key); };
@@ -62,14 +72,19 @@ export default function App() {
       <div className="screen">
         <header className="top">
           <div className="top-left">
+            {/* three lines open the menu; on any other screen they become × and close it all */}
             <button
               type="button"
               className="menu-btn"
-              aria-label={view === "menu" ? "Close advanced" : "Advanced"}
-              aria-expanded={view === "menu"}
-              onClick={() => setView(view === "menu" ? "home" : "menu")}
+              data-open={view !== "home"}
+              aria-label={view === "home" ? "Advanced" : "Close, back to the main screen"}
+              {...press(view === "home" ? () => open("menu") : close)}
             >
-              <svg viewBox="0 0 18 32" aria-hidden="true"><path d="M1.5 1.5h15M1.5 16h15M1.5 30.5h15" /></svg>
+              <svg viewBox="0 0 18 32" aria-hidden="true">
+                {view === "home"
+                  ? <path d="M1.5 1.5h15M1.5 16h15M1.5 30.5h15" />
+                  : <path d="M2 9l14 14M16 9L2 23" />}
+              </svg>
             </button>
             <p className="clock">{clockFmt.format(now)}</p>
           </div>
@@ -81,11 +96,13 @@ export default function App() {
             {weather.failing ? "Can't reach the forecast service. Trying again every minute." : "Loading the forecast…"}
           </main>
         ) : view === "sky" ? (
-          <SkyView key="sky" w={w} now={now} onBack={() => setView("menu")} />
+          <SkyView key="sky" w={w} now={now} onBack={back} />
         ) : view === "menu" ? (
-          <Advanced key="menu" horizon={HORIZON} onBack={() => setView("home")} onAir={() => setView("air")} onSky={() => setView("sky")} />
+          <Advanced key="menu" horizon={HORIZON} onBack={back} onOpen={open} />
+        ) : view === "log" ? (
+          <TapLog key="log" onBack={back} />
         ) : view === "air" && air.data ? (
-          <AirDetail key="air" air={air.data} nowIso={nowIso} onBack={() => setView("home")} />
+          <AirDetail key="air" air={air.data} nowIso={nowIso} onBack={back} />
         ) : (
           <div className="home-view" key="home">
             <main className="middle">
@@ -94,7 +111,7 @@ export default function App() {
             </main>
             <DayChart w={w} nowIso={nowIso} />
             <footer className="tiles">
-              <AirTile air={air.data} onOpen={() => setView("air")} />
+              <AirTile air={air.data} onOpen={() => open("air")} />
               <SunTile w={w} />
               <HomeTile />
             </footer>
