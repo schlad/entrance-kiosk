@@ -1,26 +1,25 @@
 import type { Air, Weather } from "../lib/openMeteo";
-import { BANDS, AQI_LIMITS, band, scalePos } from "../lib/air";
+import { BANDS, band, scalePos } from "../lib/air";
 import { hhmm, minutes } from "../lib/time";
 import { fmt } from "../lib/weather";
 
-export function AirTile({ air }: { air: Air | null }) {
+export function AirTile({ air, onOpen }: { air: Air | null; onOpen: () => void }) {
   if (!air) return <section className="tile"><h2>Air quality</h2><p className="tile-wait">Waiting for air quality data…</p></section>;
   const c = air.current, b = band(c.european_aqi), info = BANDS[b];
   return (
-    <section className="tile" aria-label="Air quality">
-      <h2>Air quality</h2>
-      <p className="tile-figure">
+    <button type="button" className="tile tile-button" onClick={onOpen} aria-label={`Air quality: ${info.name}. Show details`}>
+      <span className="tile-title">Air quality <span className="more">Tap for details</span></span>
+      <span className="tile-figure">
         <span className="swatch" style={{ background: info.color }} aria-hidden="true" />
         {info.name}
         <small>Index {fmt(c.european_aqi)}</small>
-      </p>
-      <div className="aq-scale" aria-hidden="true">
+      </span>
+      <span className="aq-scale" aria-hidden="true">
         {BANDS.map((x) => <i key={x.name} style={{ background: x.color }} />)}
         <em style={{ left: `${scalePos(c.european_aqi) * 100}%` }} />
-      </div>
-      <p className="tile-note">{info.advice} Fine particles {fmt(c.pm2_5, c.pm2_5 < 10 ? 1 : 0)} µg/m³.</p>
-      <span className="sr-only">European index bands start at {AQI_LIMITS.join(", ")}.</span>
-    </section>
+      </span>
+      <span className="tile-note">{info.advice} Fine particles {fmt(c.pm2_5, c.pm2_5 < 10 ? 1 : 0)} µg/m³.</span>
+    </button>
   );
 }
 

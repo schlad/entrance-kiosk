@@ -23,6 +23,7 @@ export interface Air {
     time: string; european_aqi: number; pm2_5: number; pm10: number;
     nitrogen_dioxide: number; ozone: number;
   };
+  hourly: { time: string[]; european_aqi: (number | null)[] };
 }
 
 const tz = encodeURIComponent(TZ);
@@ -32,8 +33,8 @@ export const WEATHER_URL =
   "&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,is_day" +
   "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset";
 export const AIR_URL =
-  `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&timezone=${tz}` +
-  "&current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone";
+  `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&timezone=${tz}&forecast_days=2` +
+  "&current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&hourly=european_aqi";
 
 export interface Feed<T> { data: T | null; updatedAt: Date | null; failing: boolean }
 

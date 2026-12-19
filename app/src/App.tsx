@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { PLACE } from "./config";
 import { AIR_URL, WEATHER_URL, useFeed, useNow, type Air, type Weather } from "./lib/openMeteo";
 import { SKIES, skyFor } from "./lib/sky";
@@ -8,6 +8,10 @@ import Now from "./components/Now";
 import Days from "./components/Days";
 import DayChart from "./components/DayChart";
 import { AirTile, HomeTile, SunTile } from "./components/Tiles";
+import AirDetail from "./components/AirDetail";
+
+type View = "home" | "air";
+const BACK_AFTER = 60e3;   // a detail screen returns to the overview after a minute untouched
 
 export default function App() {
   const now = useNow();
@@ -24,6 +28,18 @@ export default function App() {
 
   useEffect(() => { document.documentElement.dataset.sky = sky; }, [sky]);
 
+  // ?view=air opens a detail screen directly, for previewing on a computer
+  const [view, setView] = useState<View>(() => (new URLSearchParams(location.search).get("view") === "air" ? "air" : "home"));
+  useEffect(() => {
+    if (view === "home") return;
+    let t = window.setTimeout(() => setView("home"), BACK_AFTER);
+    const touched = () => { clearTimeout(t); t = window.setTimeout(() => setView("home"), BACK_AFTER); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setView("home"); };
+    addEventListener("pointerdown", touched);
+    addEventListener("keydown", key);
+    return () => { clearTimeout(t); removeEventListener("pointerdown", touched); removeEventListener("keydown", key); };
+  }, [view]);
+
   const failing = [weather.failing && "forecast", air.failing && "air quality"].filter(Boolean);
   const updated = weather.updatedAt ? clockFmt.format(weather.updatedAt) : null;
 
@@ -38,23 +54,25 @@ export default function App() {
           <p className="date">{dateFmt.format(now)}<span>{PLACE}</span></p>
         </header>
 
-        {w ? (
-          <>
+        {!w ? (
+          <main className="waiting">
+            {weather.failing ? "Can't reach the forecast service. Trying again every minute." : "Loading the forecast…"}
+          </main>
+        ) : view === "air" && air.data ? (
+          <AirDetail key="air" air={air.data} nowIso={nowIso} onBack={() => setView("home")} />
+        ) : (
+          <div className="home-view" key="home">
             <main className="middle">
               <Now w={w} nowIso={nowIso} />
               <Days w={w} />
             </main>
             <DayChart w={w} nowIso={nowIso} />
             <footer className="tiles">
-              <AirTile air={air.data} />
+              <AirTile air={air.data} onOpen={() => setView("air")} />
               <SunTile w={w} />
               <HomeTile />
             </footer>
-          </>
-        ) : (
-          <main className="waiting">
-            {weather.failing ? "Can't reach the forecast service. Trying again every minute." : "Loading the forecast…"}
-          </main>
+          </div>
         )}
 
         <p className={failing.length ? "status status-err" : "status"}>

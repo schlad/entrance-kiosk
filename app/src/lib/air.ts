@@ -8,16 +8,27 @@ export const BANDS: { name: string; color: string; advice: string }[] = [
   { name: "Extremely poor", color: "#7d2181", advice: "Stay inside and keep windows closed." },
 ];
 
-export const AQI_LIMITS = [20, 40, 60, 80, 100];
+/** Upper limits of the first five bands: the index itself, and each pollutant in µg/m³. */
+export const LIMITS = {
+  aqi: [20, 40, 60, 80, 100],
+  pm2_5: [10, 20, 25, 50, 75],
+  pm10: [20, 40, 50, 100, 150],
+  nitrogen_dioxide: [40, 90, 120, 230, 340],
+  ozone: [50, 100, 130, 240, 380],
+} as const;
+export type Measure = keyof typeof LIMITS;
 
-export function band(v: number): number {
+export const AQI_LIMITS = LIMITS.aqi;
+
+export function band(v: number, m: Measure = "aqi"): number {
+  const l = LIMITS[m];
   let i = 0;
-  while (i < AQI_LIMITS.length && v > AQI_LIMITS[i]) i++;
+  while (i < l.length && v > l[i]) i++;
   return i;
 }
 
 /** Position 0..1 on a scale of six equal bands, placed within its own band. */
-export function scalePos(v: number): number {
-  const l = [0, ...AQI_LIMITS, 150], b = band(v);
+export function scalePos(v: number, m: Measure = "aqi"): number {
+  const lim = LIMITS[m], l = [0, ...lim, lim[4] * 1.5], b = band(v, m);
   return Math.max(0, Math.min(1, (b + (v - l[b]) / (l[b + 1] - l[b])) / 6));
 }

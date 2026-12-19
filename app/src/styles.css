@@ -133,7 +133,7 @@ body.idle { cursor: none; }
 .screen {
   height: 100%;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) 14rem auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 1.3rem;
   padding: 1.6rem 3rem 0.8rem;
 }
@@ -162,8 +162,21 @@ body.idle { cursor: none; }
   color: var(--muted);
 }
 
+.home-view,
+.air-view {
+  display: grid;
+  gap: 1.3rem;
+  min-height: 0;
+}
+.home-view { grid-template-rows: minmax(0, 1fr) 14rem auto; }
+
+/* switching screens answers a tap, so it moves; nothing else on the screen does */
+@media (prefers-reduced-motion: no-preference) {
+  .home-view, .air-view { animation: arrive 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(0.8rem); } }
+
 .waiting {
-  grid-row: 2 / 5;
   place-self: center;
   font-size: 2.4rem;
   color: var(--muted);
@@ -303,6 +316,35 @@ body.idle { cursor: none; }
   border-left: 1px solid var(--hair);
 }
 .tile:first-child { padding-left: 0; border-left: 0; }
+
+/* the air tile opens the detail screen */
+.tile-button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border-top: 0; border-right: 0; border-bottom: 0;
+  cursor: pointer;
+  border-radius: 0.6rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.tile-button:active { background: var(--shade); }
+.tile-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 0.4rem; }
+.tile-title {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.more {
+  margin-left: auto;
+  font-size: 0.95rem;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--hair);
+  border-radius: 1rem;
+}
 .tile:last-child { padding-right: 0; }
 .tile h2 {
   display: flex;
@@ -389,6 +431,83 @@ body.idle { cursor: none; }
   min-height: 1.35em;
 }
 .status-err { color: var(--warn); font-weight: 600; }
+
+/* ---------- air quality detail ---------- */
+
+.air-view { grid-template-rows: auto minmax(0, 1fr) 15rem auto; }
+
+.ad-head { display: flex; align-items: center; gap: 2rem; }
+.ad-head h1 { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.02em; }
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 4rem;
+  padding: 0 1.6rem 0 1rem;
+  font-family: inherit;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--shade);
+  border: 1px solid var(--hair);
+  border-radius: 2rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.back svg { width: 1.8rem; height: 1.8rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.back:active { background: var(--hair); }
+.back:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.ad-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 5rem;
+  align-items: center;
+  min-height: 0;
+}
+
+.ad-index { display: flex; flex-direction: column; gap: 0.9rem; }
+.ad-band {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  font-size: 6rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.ad-band .swatch { width: 4rem; height: 4rem; border-radius: 0.6rem; }
+.ad-value { font-size: 1.6rem; color: var(--muted); }
+.ad-value b { color: var(--ink); font-weight: 700; }
+.ad-advice { font-size: 2.2rem; font-weight: 600; line-height: 1.25; max-width: 26ch; }
+.ad-scale { margin-top: 0.8rem; }
+.ad-scale .aq-scale { height: 1rem; }
+.ad-ticks { position: relative; height: 1.6rem; font-size: 1rem; color: var(--muted); }
+.ad-ticks span { position: absolute; top: 0.5rem; transform: translateX(-50%); }
+.ad-note { font-size: 1.15rem; color: var(--muted); }
+
+.ad-pols { display: flex; flex-direction: column; }
+.pol {
+  display: grid;
+  grid-template-columns: 12rem 11rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1.6rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--hair);
+}
+.pol:first-child { border-top: 0; }
+.pol-name { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.pol-name span { display: block; font-size: 1.15rem; font-weight: 400; color: var(--muted); }
+.pol-value { font-size: 2.8rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+.pol-value span { margin-left: 0.4rem; font-size: 1.1rem; font-weight: 400; color: var(--muted); }
+.pol-scale .ad-scale { margin-top: 0; }
+.pol-band { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.7rem; font-size: 1.3rem; }
+.pol-band .swatch { width: 1.1rem; height: 1.1rem; }
+
+.chart .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 6 6; opacity: 0.6; }
+.ad-source { font-size: 1.05rem; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
   .sky-layer, body { transition: none; }
