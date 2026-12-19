@@ -9,6 +9,12 @@ import Days from "./components/Days";
 import DayChart from "./components/DayChart";
 import { AirTile, HomeTile, SunTile } from "./components/Tiles";
 import AirDetail from "./components/AirDetail";
+import Hero from "./components/Hero";
+import DayColumns from "./components/DayColumns";
+
+// ?look=horizon previews the proposed redesign
+const HORIZON = new URLSearchParams(location.search).get("look") === "horizon";
+if (HORIZON) document.documentElement.dataset.look = "horizon";
 
 type View = "home" | "air";
 const BACK_AFTER = 60e3;   // a detail screen returns to the overview after a minute untouched
@@ -63,8 +69,8 @@ export default function App() {
         ) : (
           <div className="home-view" key="home">
             <main className="middle">
-              <Now w={w} nowIso={nowIso} />
-              <Days w={w} />
+              {HORIZON ? <Hero w={w} nowIso={nowIso} /> : <Now w={w} nowIso={nowIso} />}
+              {HORIZON ? <DayColumns w={w} /> : <Days w={w} />}
             </main>
             <DayChart w={w} nowIso={nowIso} />
             <footer className="tiles">
