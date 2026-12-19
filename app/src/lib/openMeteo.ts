@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { LAT, LON, TZ } from "../config";
 import { localIso } from "./time";
+import { mockFor } from "./mock";
 
 export interface Weather {
   current: {
@@ -44,6 +45,8 @@ export function useFeed<T>(url: string): Feed<T> {
   const [feed, setFeed] = useState<Feed<T>>({ data: null, updatedAt: null, failing: false });
   useEffect(() => {
     let timer: number, alive = true;
+    const mock = mockFor(url);
+    if (mock) { setFeed({ data: mock as T, updatedAt: new Date(), failing: false }); return; }
     const load = async () => {
       let ok = false;
       try {
