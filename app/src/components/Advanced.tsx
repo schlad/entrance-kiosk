@@ -1,5 +1,5 @@
 /** The menu behind the three lines by the clock: less frequent things, one tap each. */
-export default function Advanced({ onBack, onAir, horizon }: { onBack: () => void; onAir: () => void; horizon: boolean }) {
+export default function Advanced({ onBack, onAir, onSky, horizon }: { onBack: () => void; onAir: () => void; onSky: () => void; horizon: boolean }) {
   const switchLook = () => {
     const q = new URLSearchParams(location.search);
     if (horizon) q.set("look", "classic"); else q.delete("look");
@@ -7,6 +7,7 @@ export default function Advanced({ onBack, onAir, horizon }: { onBack: () => voi
   };
 
   const items = [
+    { title: "The sky now", note: "Stars, planets and the Moon over the house", act: onSky },
     { title: "Air quality details", note: "Pollutants and the next 24 hours", act: onAir },
     {
       title: horizon ? "Switch to the classic look" : "Switch to the Horizon look",

@@ -704,3 +704,75 @@ body.idle { cursor: none; }
 .adv-title { grid-area: title; font-size: 2.4rem; font-weight: 650; line-height: 1.15; }
 .adv-note { grid-area: note; font-size: 1.4rem; color: var(--muted); }
 .adv-item svg { grid-area: arrow; width: 2.4rem; height: 2.4rem; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- the sky now ---------- */
+
+:root { --dome-top: #0a1432; --dome-edge: #18285a; }
+:root[data-sky="day"], :root[data-sky="overcast"] { --dome-top: #3d78b8; --dome-edge: #79acd9; }
+
+.sky-view { grid-template-rows: auto minmax(0, 1fr); padding-bottom: 0.6rem; }
+.sky-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5rem;
+  align-items: center;
+  min-height: 0;
+}
+.sky-chart {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+.sky-chart svg { flex: 1; min-height: 0; aspect-ratio: 1; height: 100%; overflow: visible; }
+.sky-chart figcaption { font-size: 1.15rem; color: var(--muted); }
+
+.sky-horizon { fill: none; stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 0.6; }
+.sky-ring { fill: none; stroke: #fff; stroke-opacity: 0.09; stroke-width: 0.4; stroke-dasharray: 1 2; }
+.sky-dir { fill: var(--ink); font-size: 7px; font-weight: 700; font-family: inherit; }
+.sky-star { fill: #fff; }
+.sky-shape { stroke: #cfe0ff; stroke-opacity: 0.35; stroke-width: 0.45; }
+.sky-shape-name { fill: #cfe0ff; fill-opacity: 0.7; font-size: 4.2px; font-style: italic; font-family: inherit; }
+.sky-label { fill: #e9eefb; font-size: 4.4px; font-family: inherit; }
+.sky-star-label { fill-opacity: 0.75; }
+.sky-planet { fill: #ffd98a; stroke: var(--dome-top); stroke-width: 0.8; }
+.sky-mars { fill: #ff9b7a; }
+.sky-planet-label { font-weight: 700; fill: #ffe4ad; font-size: 5px; }
+.sky-faded { opacity: 0.35; }
+.sky-moon-glow { fill: #f4e7b8; fill-opacity: 0.12; }
+.sky-moon-dark { fill: #2a3352; }
+.sky-moon-lit { fill: #f4e7b8; }
+.sky-sun { fill: var(--sun); }
+.sky-sun-glow { fill: var(--sun); fill-opacity: 0.25; }
+
+.sky-facts { display: flex; flex-direction: column; max-width: 52rem; }
+.sky-facts > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.6rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--hair);
+}
+.sky-facts > div:first-child { border-top: 0; }
+.sky-facts dt { font-size: 1.4rem; color: var(--muted); padding-top: 0.3rem; }
+.sky-facts dd b { display: block; font-size: 2.1rem; font-weight: 650; line-height: 1.2; }
+.sky-facts dd span { display: block; margin-top: 0.3rem; font-size: 1.35rem; color: var(--muted); }
+.sky-planets { list-style: none; font-size: 1.6rem; line-height: 1.5; }
+.sky-planets b { display: inline !important; font-size: inherit !important; }
+.sky-needs-binoculars, .sky-needs-telescope { fill-opacity: 0.75; }
+text.sky-needs-binoculars, text.sky-needs-telescope { font-weight: 500; }
+.sky-planets { font-size: 1.45rem; line-height: 1.45; }
+.sky-planets li.later { color: var(--muted); }
+.sky-planets li.later b { font-weight: 600; }
+.sky-planets em {
+  margin-left: 0.7rem;
+  padding: 0 0.6rem;
+  font-size: 1rem;
+  font-style: normal;
+  color: var(--muted);
+  border: 1px solid var(--hair);
+  border-radius: 1rem;
+  vertical-align: 0.15em;
+}

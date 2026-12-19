@@ -10,6 +10,7 @@ import DayChart from "./components/DayChart";
 import { AirTile, HomeTile, SunTile } from "./components/Tiles";
 import AirDetail from "./components/AirDetail";
 import Advanced from "./components/Advanced";
+import SkyView from "./components/SkyView";
 import Hero from "./components/Hero";
 import DayColumns from "./components/DayColumns";
 
@@ -17,7 +18,7 @@ import DayColumns from "./components/DayColumns";
 const HORIZON = new URLSearchParams(location.search).get("look") !== "classic";
 if (HORIZON) document.documentElement.dataset.look = "horizon";
 
-type View = "home" | "air" | "menu";
+type View = "home" | "air" | "menu" | "sky";
 const BACK_AFTER = 60e3;   // a detail screen returns to the overview after a minute untouched
 
 export default function App() {
@@ -35,10 +36,10 @@ export default function App() {
 
   useEffect(() => { document.documentElement.dataset.sky = sky; }, [sky]);
 
-  // ?view=air or ?view=menu opens that screen directly, for previewing on a computer
+  // ?view=air, ?view=menu or ?view=sky opens that screen directly, for previewing on a computer
   const [view, setView] = useState<View>(() => {
     const v = new URLSearchParams(location.search).get("view");
-    return v === "air" || v === "menu" ? v : "home";
+    return v === "air" || v === "menu" || v === "sky" ? v : "home";
   });
   useEffect(() => {
     if (view === "home") return;
@@ -79,8 +80,10 @@ export default function App() {
           <main className="waiting">
             {weather.failing ? "Can't reach the forecast service. Trying again every minute." : "Loading the forecast…"}
           </main>
+        ) : view === "sky" ? (
+          <SkyView key="sky" w={w} now={now} onBack={() => setView("menu")} />
         ) : view === "menu" ? (
-          <Advanced key="menu" horizon={HORIZON} onBack={() => setView("home")} onAir={() => setView("air")} />
+          <Advanced key="menu" horizon={HORIZON} onBack={() => setView("home")} onAir={() => setView("air")} onSky={() => setView("sky")} />
         ) : view === "air" && air.data ? (
           <AirDetail key="air" air={air.data} nowIso={nowIso} onBack={() => setView("home")} />
         ) : (
