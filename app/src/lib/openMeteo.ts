@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { LAT, LON, TZ } from "../config";
+import { localIso } from "./time";
 
 export interface Weather {
   current: {
@@ -62,11 +63,26 @@ export function useFeed<T>(url: string): Feed<T> {
   return feed;
 }
 
+/**
+ * ?time=12:30 pretends it is that time today in the house's time zone, for
+ * previewing other times of day on a computer. The clock still runs from there.
+ */
+const MOCK_OFFSET = (() => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(new URLSearchParams(location.search).get("time") ?? "");
+  if (!m) return 0;
+  const want = Number(m[1]) * 60 + Number(m[2]);
+  const nowIso = localIso();
+  const have = Number(nowIso.slice(11, 13)) * 60 + Number(nowIso.slice(14, 16));
+  return (want - have) * 60e3;
+})();
+
+const current = () => new Date(Date.now() + MOCK_OFFSET);
+
 /** The current time, updated every `ms`. */
 export function useNow(ms = 10e3): Date {
-  const [now, setNow] = useState(() => new Date());
+  const [now, setNow] = useState(current);
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), ms);
+    const t = setInterval(() => setNow(current()), ms);
     return () => clearInterval(t);
   }, [ms]);
   return now;
