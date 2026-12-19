@@ -9,6 +9,7 @@ import Days from "./components/Days";
 import DayChart from "./components/DayChart";
 import { AirTile, HomeTile, SunTile } from "./components/Tiles";
 import AirDetail from "./components/AirDetail";
+import Advanced from "./components/Advanced";
 import Hero from "./components/Hero";
 import DayColumns from "./components/DayColumns";
 
@@ -16,7 +17,7 @@ import DayColumns from "./components/DayColumns";
 const HORIZON = new URLSearchParams(location.search).get("look") !== "classic";
 if (HORIZON) document.documentElement.dataset.look = "horizon";
 
-type View = "home" | "air";
+type View = "home" | "air" | "menu";
 const BACK_AFTER = 60e3;   // a detail screen returns to the overview after a minute untouched
 
 export default function App() {
@@ -34,8 +35,11 @@ export default function App() {
 
   useEffect(() => { document.documentElement.dataset.sky = sky; }, [sky]);
 
-  // ?view=air opens a detail screen directly, for previewing on a computer
-  const [view, setView] = useState<View>(() => (new URLSearchParams(location.search).get("view") === "air" ? "air" : "home"));
+  // ?view=air or ?view=menu opens that screen directly, for previewing on a computer
+  const [view, setView] = useState<View>(() => {
+    const v = new URLSearchParams(location.search).get("view");
+    return v === "air" || v === "menu" ? v : "home";
+  });
   useEffect(() => {
     if (view === "home") return;
     let t = window.setTimeout(() => setView("home"), BACK_AFTER);
@@ -56,7 +60,18 @@ export default function App() {
       </div>
       <div className="screen">
         <header className="top">
-          <p className="clock">{clockFmt.format(now)}</p>
+          <div className="top-left">
+            <button
+              type="button"
+              className="menu-btn"
+              aria-label={view === "menu" ? "Close advanced" : "Advanced"}
+              aria-expanded={view === "menu"}
+              onClick={() => setView(view === "menu" ? "home" : "menu")}
+            >
+              <svg viewBox="0 0 18 32" aria-hidden="true"><path d="M1.5 1.5h15M1.5 16h15M1.5 30.5h15" /></svg>
+            </button>
+            <p className="clock">{clockFmt.format(now)}</p>
+          </div>
           <p className="date">{dateFmt.format(now)}<span>{PLACE}</span></p>
         </header>
 
@@ -64,6 +79,8 @@ export default function App() {
           <main className="waiting">
             {weather.failing ? "Can't reach the forecast service. Trying again every minute." : "Loading the forecast…"}
           </main>
+        ) : view === "menu" ? (
+          <Advanced key="menu" horizon={HORIZON} onBack={() => setView("home")} onAir={() => setView("air")} />
         ) : view === "air" && air.data ? (
           <AirDetail key="air" air={air.data} nowIso={nowIso} onBack={() => setView("home")} />
         ) : (

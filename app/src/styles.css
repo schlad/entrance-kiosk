@@ -651,3 +651,56 @@ body.idle { cursor: none; }
 }
 
 :root[data-look="horizon"] .tile-figure { font-weight: 500; font-size: 2.4rem; letter-spacing: -0.02em; }
+
+/* ---------- advanced menu ---------- */
+
+/* the menu lines take the clock's size: 1em here is the clock's font size */
+.top-left { display: flex; align-items: center; gap: 0.2em; font-size: 5.6rem; }
+:root[data-look="horizon"] .top-left { font-size: 6rem; }
+/* quiet on purpose: thin lines in the muted ink, no outline, so the clock stays the first thing seen */
+.menu-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-size: inherit;
+  padding: 0.08em 0.06em;
+  color: var(--muted);
+  opacity: 0.75;
+  background: none;
+  border: 0;
+  border-radius: 0.1em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* digit height of the clock face, top line on the digits' tops, bottom line on their baseline */
+.menu-btn svg { display: block; width: 0.416em; height: 0.74em; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; }
+.menu-btn:active, .menu-btn[aria-expanded="true"] { opacity: 1; color: var(--ink); background: var(--shade); }
+.menu-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* the tap target reaches past the drawn lines */
+.menu-btn::after { content: ""; position: absolute; inset: -1.2rem; }
+
+.adv-view { grid-template-rows: auto minmax(0, 1fr); }
+.adv-list { list-style: none; align-self: start; max-width: 70rem; }
+.adv-list li + li { border-top: 1px solid var(--hair); }
+.adv-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title arrow" "note arrow";
+  align-items: center;
+  column-gap: 2rem;
+  width: 100%;
+  padding: 2rem 1.2rem;
+  font-family: inherit;
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 1.2rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.adv-item:active { background: var(--shade); }
+.adv-item:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.adv-title { grid-area: title; font-size: 2.4rem; font-weight: 650; line-height: 1.15; }
+.adv-note { grid-area: note; font-size: 1.4rem; color: var(--muted); }
+.adv-item svg { grid-area: arrow; width: 2.4rem; height: 2.4rem; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
