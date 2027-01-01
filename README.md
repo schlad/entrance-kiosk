@@ -1,7 +1,7 @@
 # entrance-kiosk
 
 Entrance screen for the house: a full-screen web page on a Raspberry Pi 5
-(`rpi0`, 192.168.1.132) running Chromium in kiosk mode.
+running Chromium in kiosk mode.
 
 Today it shows the clock, weather and air quality for the place set in
 `app/.env.local`, using the free Open-Meteo APIs. Later it will also show data from Home Assistant,
@@ -24,7 +24,7 @@ The Pi needs no Node.js.
 
 ```sh
 cd app
-cp .env.example .env.local   # then set your own place; git ignores this file
+cp .env.example .env.local   # then set your own place and Pi; git ignores this file
 npm install
 npm run dev            # live preview at http://localhost:5173
 ```
