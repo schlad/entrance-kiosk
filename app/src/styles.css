@@ -612,7 +612,7 @@ body.idle { cursor: none; }
 .hero-sub { font-size: calc(var(--ah) * 0.058); color: var(--muted); }
 
 .hero-advice { font-size: 1.9rem; max-width: none; text-wrap: balance; }
-:root[data-look="horizon"] .home-view { grid-template-rows: minmax(0, 1fr) 12rem auto; }
+:root[data-look="horizon"] .home-view { grid-template-rows: minmax(0, 1fr) 13rem auto; }
 :root[data-look="horizon"] .screen { gap: 1rem; }
 
 .cols {

@@ -49,8 +49,8 @@ export default function DayChart({ w, nowIso, date }: { w: Weather; nowIso: stri
     const fs = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const cw = W / Math.max(HOURS, n), X = (i: number) => (i + 0.5) * cw;
     const axis = fs * 1.6;                       // hour labels
-    const tTop = fs * 2.4, tBot = (H - axis) * (dry ? 0.8 : 0.62);
-    const rTop = tBot + fs * 2.2, rBot = H - axis - 4;
+    const tTop = fs * 2.4, tBot = (H - axis) * (dry ? 0.8 : 0.54);
+    const rTop = tBot + fs * 1.7, rBot = H - axis - 4;
     let lo = Math.min(...T), hi = Math.max(...T);
     if (hi - lo < 4) { const m = (hi + lo) / 2; lo = m - 2; hi = m + 2; }
     const y = (v: number) => tTop + ((hi - v) / (hi - lo)) * (tBot - tTop);
@@ -96,7 +96,7 @@ export default function DayChart({ w, nowIso, date }: { w: Weather; nowIso: stri
           return (
             <g key={i}>
               {bh > 0 && <path d={`M${x} ${rBot}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + barW - r}Q${x + barW} ${top} ${x + barW} ${top + r}V${rBot}Z`} fill="var(--rain)" />}
-              {p >= 30 && i % 3 === 0 && <text x={X(i)} y={top - fs * 0.35} textAnchor="middle" className="val small">{fmt(p)}%</text>}
+              {p >= 30 && i % 3 === 0 && (i > 0 || p <= 60) && <text x={X(i)} y={top - fs * 0.35} textAnchor="middle" className="val small">{fmt(p)}%</text>}
             </g>
           );
         })}
