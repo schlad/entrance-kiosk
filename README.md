@@ -1,4 +1,4 @@
-# schlad-smarthome
+# entrance-kiosk
 
 Entrance screen for the house: a full-screen web page on a Raspberry Pi 5
 (`rpi0`, 192.168.1.132) running Chromium in kiosk mode.
