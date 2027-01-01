@@ -20,8 +20,8 @@ export const clockFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "
 export const dateFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" });
 
 const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-export const dayName = (date: string, i: number) =>
-  i === 0 ? "Today" : i === 1 ? "Tomorrow" : WD[new Date(date + "T12:00:00Z").getUTCDay()];
+export const weekday = (date: string) => WD[new Date(date + "T12:00:00Z").getUTCDay()];
+export const dayName = (date: string, i: number) => (i === 0 ? "Today" : i === 1 ? "Tomorrow" : weekday(date));
 
 /** Index of the hour that contains `nowIso` in an hourly time list. */
 export function hourIndex(times: string[], nowIso: string): number {

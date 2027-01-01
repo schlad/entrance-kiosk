@@ -1,11 +1,15 @@
 import type { Weather } from "../lib/openMeteo";
+import { press } from "../lib/press";
+import { weekday } from "../lib/time";
 import { describe, fmt } from "../lib/weather";
 import WeatherIcon from "./WeatherIcon";
 
-const SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-/** Horizon look: five days as columns, each low-to-high bar on one shared scale. */
-export default function DayColumns({ w }: { w: Weather }) {
+/**
+ * Horizon look: five days as columns, each low-to-high bar on one shared scale.
+ * Tapping one shows its hours in the chart below; `picked` is that day, or null
+ * for the next 24 hours, which Today stands for.
+ */
+export default function DayColumns({ w, picked, onPick }: { w: Weather; picked: string | null; onPick: (date: string | null) => void }) {
   const d = w.daily, n = 5;
   const lo = Math.min(...d.temperature_2m_min.slice(0, n));
   const hi = Math.max(...d.temperature_2m_max.slice(0, n));
@@ -19,8 +23,9 @@ export default function DayColumns({ w }: { w: Weather }) {
         const a = d.temperature_2m_min[i], b = d.temperature_2m_max[i], p = d.precipitation_probability_max[i];
         const [label, kind] = describe(d.weather_code[i]);
         return (
-          <div className={i === 0 ? "col col-today" : "col"} key={t}>
-            <span className="col-name">{i === 0 ? "Today" : SHORT[new Date(t + "T12:00:00Z").getUTCDay()]}</span>
+          <button type="button" className="col" key={t} aria-pressed={picked ? picked === t : i === 0}
+            {...press(() => onPick(i === 0 || picked === t ? null : t))}>
+            <span className="col-name">{i === 0 ? "Today" : weekday(t).slice(0, 3)}</span>
             <WeatherIcon kind={kind} className="col-icon" />
             <span className="sr-only">{label}</span>
             <span className="col-hi">{fmt(b)}°</span>
@@ -30,7 +35,7 @@ export default function DayColumns({ w }: { w: Weather }) {
             </span>
             <span className="col-lo">{fmt(a)}°</span>
             <span className={p >= 50 ? "col-rain wet" : "col-rain"}>{p >= 20 ? `${fmt(p)}%` : "\u00a0"}</span>
-          </div>
+          </button>
         );
       })}
     </section>

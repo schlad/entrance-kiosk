@@ -23,7 +23,7 @@ if (HORIZON) document.documentElement.dataset.look = "horizon";
 
 type View = "home" | "air" | "menu" | "sky" | "log";
 const VIEWS: View[] = ["air", "menu", "sky", "log"];
-const BACK_AFTER = 60e3;   // a detail screen returns to the overview after a minute untouched
+const BACK_AFTER = 60e3;   // a detail screen or a picked day returns to the overview after a minute untouched
 
 export default function App() {
   const now = useNow();
@@ -50,17 +50,20 @@ export default function App() {
   const view = trail[trail.length - 1];
   const open = (v: View) => setTrail((t) => (t[t.length - 1] === v ? t : [...t, v]));
   const back = () => setTrail((t) => (t.length > 1 ? t.slice(0, -1) : t));
-  const close = () => setTrail(["home"]);
+  // the day whose hours the chart shows; null is the next 24 hours
+  const [picked, setPicked] = useState<string | null>(null);
+  const day = picked && w?.daily.time.slice(1).includes(picked) ? picked : null;
+  const close = () => { setTrail(["home"]); setPicked(null); };
 
   useEffect(() => {
-    if (view === "home") return;
+    if (view === "home" && !day) return;
     let t = window.setTimeout(close, BACK_AFTER);
     const touched = () => { clearTimeout(t); t = window.setTimeout(close, BACK_AFTER); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") back(); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { if (view === "home") setPicked(null); else back(); } };
     addEventListener("pointerdown", touched);
     addEventListener("keydown", key);
     return () => { clearTimeout(t); removeEventListener("pointerdown", touched); removeEventListener("keydown", key); };
-  }, [view]);
+  }, [view, day]);
 
   const failing = [weather.failing && "forecast", air.failing && "air quality"].filter(Boolean);
   const updated = weather.updatedAt ? clockFmt.format(weather.updatedAt) : null;
@@ -113,9 +116,9 @@ export default function App() {
           <div className="home-view" key="home">
             <main className="middle">
               {HORIZON ? <Hero w={w} nowIso={nowIso} /> : <Now w={w} nowIso={nowIso} />}
-              {HORIZON ? <DayColumns w={w} /> : <Days w={w} />}
+              {HORIZON ? <DayColumns w={w} picked={day} onPick={setPicked} /> : <Days w={w} picked={day} onPick={setPicked} />}
             </main>
-            <DayChart w={w} nowIso={nowIso} />
+            <DayChart key={day ?? "next"} w={w} nowIso={nowIso} date={day} />
             <footer className="tiles">
               <AirTile air={air.data} onOpen={() => open("air")} />
               <SunTile w={w} />

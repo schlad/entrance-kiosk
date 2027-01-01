@@ -1,17 +1,8 @@
 import type { Weather } from "./openMeteo";
 import { hhmm, hourIndex, minutes } from "./time";
-import { describe, fmt, isFreezing } from "./weather";
+import { falling, fmt, type Falling } from "./weather";
 
 export interface Advice { outlook: string; wear: string }
-
-type Falling = "rain" | "freezing rain" | "snow";
-
-/** What a weather code says is falling, or null if it is dry. */
-function falling(code: number): Falling | null {
-  if (isFreezing(code)) return "freezing rain";
-  const kind = describe(code)[1];
-  return kind === "snow" ? "snow" : kind === "rain" || kind === "storm" ? "rain" : null;
-}
 
 /** What you need to know on the way out: rain over the next 12 hours, and what to put on. */
 export function adviceFor(w: Weather, nowIso: string): Advice {

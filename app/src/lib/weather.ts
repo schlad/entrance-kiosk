@@ -16,7 +16,16 @@ const WMO: Record<number, [string, Kind]> = {
 export const describe = (code: number): [string, Kind] => WMO[code] ?? ["Unknown", "cloud"];
 
 /** Freezing drizzle and freezing rain: liquid that turns to ice on the ground. */
-export const isFreezing = (code: number) => code === 56 || code === 57 || code === 66 || code === 67;
+const isFreezing = (code: number) => code === 56 || code === 57 || code === 66 || code === 67;
+
+export type Falling = "rain" | "freezing rain" | "snow";
+
+/** What a weather code says is falling, or null if it is dry. */
+export function falling(code: number): Falling | null {
+  if (isFreezing(code)) return "freezing rain";
+  const kind = describe(code)[1];
+  return kind === "snow" ? "snow" : kind === "rain" || kind === "storm" ? "rain" : null;
+}
 
 export function fmt(v: number | null | undefined, digits = 0): string {
   if (v == null || Number.isNaN(v)) return "–";

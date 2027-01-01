@@ -47,7 +47,8 @@ To put it on the screen:
 - The main line is advice for leaving the house: rain over the next 12 hours
   and what to wear.
 - Below it: the next five days on one temperature scale, the next 24 hours
-  as a chart (tap it to read an hour), air quality, daylight and home.
+  as a chart (tap it to read an hour), air quality, daylight and home. Tap a
+  day to see its hours in the chart; tap Today, or wait a minute, to go back.
 - One type family, Schibsted Grotesk, bundled so the screen works offline.
 - The Home section shows sample values, marked as such, until Home Assistant
   is connected.

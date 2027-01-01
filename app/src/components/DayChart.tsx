@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import type { Weather } from "../lib/openMeteo";
-import { hhmm, hourIndex } from "../lib/time";
-import { fmt } from "../lib/weather";
+import { hhmm, hourIndex, weekday } from "../lib/time";
+import { falling, fmt } from "../lib/weather";
 import { useSize } from "./useSize";
 
 const HOURS = 24;
 
-/** The next 24 hours: temperature as a line, chance of rain as bars below, night shaded. */
-export default function DayChart({ w, nowIso }: { w: Weather; nowIso: string }) {
+/**
+ * The next 24 hours, or one whole day if `date` is given: temperature as a line,
+ * chance of rain as bars below, night shaded.
+ */
+export default function DayChart({ w, nowIso, date }: { w: Weather; nowIso: string; date?: string | null }) {
   const [ref, { w: W, h: H }] = useSize<HTMLDivElement>();
   const [pick, setPick] = useState<number | null>(null);
 
@@ -17,16 +20,21 @@ export default function DayChart({ w, nowIso }: { w: Weather; nowIso: string }) 
     return () => clearTimeout(t);
   }, [pick]);
 
-  const h = w.hourly, s = hourIndex(h.time, nowIso), n = Math.min(HOURS, h.time.length - s);
+  const h = w.hourly;
+  const s = date ? h.time.findIndex((t) => t.startsWith(date)) : hourIndex(h.time, nowIso);
+  // a day has 23 or 25 hours when the clocks change
+  const n = date ? h.time.filter((t) => t.startsWith(date)).length : Math.min(HOURS, h.time.length - s);
   const T = h.temperature_2m.slice(s, s + n), P = h.precipitation_probability.slice(s, s + n);
   const tm = h.time.slice(s, s + n), day = h.is_day.slice(s, s + n);
   const today = nowIso.slice(0, 10);
-  const when = (i: number) => hhmm(tm[i]) + (tm[i].slice(0, 10) !== today ? " tomorrow" : "");
+  const when = (i: number) => hhmm(tm[i]) + (!date && tm[i].slice(0, 10) !== today ? " tomorrow" : "");
 
   const iMax = T.indexOf(Math.max(...T)), iMin = T.indexOf(Math.min(...T));
-  const dry = Math.max(...P) < 10;
-  const heading = `High of ${fmt(T[iMax])}° at ${when(iMax)}, low of ${fmt(T[iMin])}° at ${when(iMin)}` +
-    (dry ? ", no rain or snow expected" : "");
+  // the forecast can draw a shower at a few percent: say so, since the day's icon shows it
+  const codes = h.weather_code.slice(s, s + n), iWet = codes.findIndex((c) => falling(c) != null);
+  const unlikely = Math.max(...P) < 10, dry = unlikely && iWet < 0;
+  const heading = `${date ? `${weekday(date)}: high` : "High"} of ${fmt(T[iMax])}° at ${when(iMax)}, low of ${fmt(T[iMin])}° at ${when(iMin)}` +
+    (dry ? ", no rain or snow expected" : unlikely ? `, slight chance of ${falling(codes[iWet])} around ${when(iWet)}` : "");
 
   // consecutive night hours as one band each
   const nights: [number, number][] = [];
@@ -39,7 +47,7 @@ export default function DayChart({ w, nowIso }: { w: Weather; nowIso: string }) 
   let svg = null;
   if (W > 0 && H > 0) {
     const fs = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const cw = W / HOURS, X = (i: number) => (i + 0.5) * cw;
+    const cw = W / Math.max(HOURS, n), X = (i: number) => (i + 0.5) * cw;
     const axis = fs * 1.6;                       // hour labels
     const tTop = fs * 2.4, tBot = (H - axis) * (dry ? 0.8 : 0.62);
     const rTop = tBot + fs * 2.2, rBot = H - axis - 4;
@@ -51,7 +59,7 @@ export default function DayChart({ w, nowIso }: { w: Weather; nowIso: string }) 
     const barW = Math.min(cw * 0.56, fs * 1.6);
 
     svg = (
-      <svg width={W} height={H} role="img" aria-label={`Temperature and chance of rain for the next 24 hours. ${heading}.`}
+      <svg width={W} height={H} role="img" aria-label={`Temperature and chance of rain ${date ? `on ${weekday(date)}` : "for the next 24 hours"}. ${heading}.`}
         onPointerDown={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           setPick(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / cw))));
@@ -63,7 +71,7 @@ export default function DayChart({ w, nowIso }: { w: Weather; nowIso: string }) 
           </linearGradient>
         </defs>
         {nights.map(([a, b]) => <rect key={a} x={a * cw} y={0} width={(b - a) * cw} height={H - axis} rx={fs * 0.4} className="night" />)}
-        {tm.map((t, i) => i % 3 === 0 && i > 0 && (
+        {tm.map((t, i) => i % 3 === 0 && (i > 0 || date) && (
           <text key={t} x={X(i)} y={H - fs * 0.3} textAnchor="middle" className="tick">{hhmm(t)}</text>
         ))}
         <path d={`M${X(0)},${tBot} L${pts} L${X(n - 1)},${tBot}Z`} fill="url(#tempFill)" />
@@ -92,8 +100,8 @@ export default function DayChart({ w, nowIso }: { w: Weather; nowIso: string }) 
             </g>
           );
         })}
-        <line x1={nowX} x2={nowX} y1={tTop - fs} y2={H - axis} className="now-line" />
-        <text x={nowX} y={H - fs * 0.3} textAnchor="middle" className="now-label">Now</text>
+        {!date && <line x1={nowX} x2={nowX} y1={tTop - fs} y2={H - axis} className="now-line" />}
+        {!date && <text x={nowX} y={H - fs * 0.3} textAnchor="middle" className="now-label">Now</text>}
         {pick != null && (() => {
           const label = `${hhmm(tm[pick])}   ${fmt(T[pick])}°   rain ${fmt(P[pick])}%`;
           const bw = label.length * fs * 0.55 + fs * 1.6, bx = Math.max(0, Math.min(W - bw, X(pick) - bw / 2));
@@ -110,7 +118,7 @@ export default function DayChart({ w, nowIso }: { w: Weather; nowIso: string }) 
   }
 
   return (
-    <section className="chart" aria-label="Next 24 hours">
+    <section className="chart" aria-label={date ? `${weekday(date)}, hour by hour` : "Next 24 hours"}>
       <h2>{heading}</h2>
       <div className="chart-fig" ref={ref}>{svg}</div>
     </section>
