@@ -22,8 +22,8 @@ export interface Weather {
 
 export interface Air {
   current: {
-    time: string; european_aqi: number; pm2_5: number; pm10: number;
-    nitrogen_dioxide: number; ozone: number;
+    time: string; european_aqi: number | null; pm2_5: number | null; pm10: number | null;
+    nitrogen_dioxide: number | null; ozone: number | null;
   };
   hourly: { time: string[]; european_aqi: (number | null)[] };
 }
@@ -38,6 +38,8 @@ export const AIR_URL =
   `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&timezone=${tz}&forecast_days=2` +
   "&current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&hourly=european_aqi";
 
+const TIMEOUT = 20e3;   // a request that hangs counts as failed, so the next try still happens
+
 export interface Feed<T> { data: T | null; updatedAt: Date | null; failing: boolean }
 
 /** Fetches a JSON feed, then again every 10 minutes, or every minute while it fails. */
@@ -50,7 +52,7 @@ export function useFeed<T>(url: string): Feed<T> {
     const load = async () => {
       let ok = false;
       try {
-        const r = await fetch(url, { cache: "no-store" });
+        const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT) });
         if (!r.ok) throw new Error(String(r.status));
         const data = (await r.json()) as T;
         if (alive) setFeed({ data, updatedAt: new Date(), failing: false });
@@ -64,6 +66,15 @@ export function useFeed<T>(url: string): Feed<T> {
     return () => { alive = false; clearTimeout(timer); };
   }, [url]);
   return feed;
+}
+
+/** Whether the forecast service answers right now. */
+export async function online(): Promise<boolean> {
+  try {
+    return (await fetch(WEATHER_URL, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT) })).ok;
+  } catch {
+    return false;
+  }
 }
 
 /**

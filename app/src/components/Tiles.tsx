@@ -6,20 +6,22 @@ import { fmt } from "../lib/weather";
 
 export function AirTile({ air, onOpen }: { air: Air | null; onOpen: () => void }) {
   if (!air) return <section className="tile"><h2>Air quality</h2><p className="tile-wait">Waiting for air quality data…</p></section>;
-  const c = air.current, b = band(c.european_aqi), info = BANDS[b];
+  const c = air.current, aqi = c.european_aqi;
+  const info = aqi == null ? null : BANDS[band(aqi)];   // no value is not the same as good air
+  const name = info?.name ?? "No reading";
   return (
-    <button type="button" className="tile tile-button" {...press(onOpen)} aria-label={`Air quality: ${info.name}. Show details`}>
+    <button type="button" className="tile tile-button" {...press(onOpen)} aria-label={`Air quality: ${name}. Show details`}>
       <span className="tile-title">Air quality <span className="more">Tap for details</span></span>
       <span className="tile-figure">
-        <span className="swatch" style={{ background: info.color }} aria-hidden="true" />
-        {info.name}
-        <small>Index {fmt(c.european_aqi)}</small>
+        {info && <span className="swatch" style={{ background: info.color }} aria-hidden="true" />}
+        {name}
+        {info && <small>Index {fmt(aqi)}</small>}
       </span>
       <span className="aq-scale" aria-hidden="true">
         {BANDS.map((x) => <i key={x.name} style={{ background: x.color }} />)}
-        <em style={{ left: `${scalePos(c.european_aqi) * 100}%` }} />
+        {aqi != null && <em style={{ left: `${scalePos(aqi) * 100}%` }} />}
       </span>
-      <span className="tile-note">{info.advice} Fine particles {fmt(c.pm2_5, c.pm2_5 < 10 ? 1 : 0)} µg/m³.</span>
+      <span className="tile-note">{info?.advice ?? "No air quality index right now."}{c.pm2_5 != null && ` Fine particles ${fmt(c.pm2_5, c.pm2_5 < 10 ? 1 : 0)} µg/m³.`}</span>
     </button>
   );
 }
@@ -45,11 +47,13 @@ export function SunTile({ w }: { w: Weather }) {
   );
 }
 
-/** Placeholder until Home Assistant is connected: the values are samples and say so. */
+/**
+ * Placeholder until Home Assistant is connected: the values are samples and say so.
+ * Never put a lock or alarm here: someone at the door could believe it.
+ */
 const SAMPLE = [
   { name: "Living room", value: "21.5°" },
   { name: "Bedroom", value: "19.0°" },
-  { name: "Front door", value: "Locked" },
 ];
 
 export function HomeTile() {

@@ -14,12 +14,12 @@ const POLLUTANTS: { key: Exclude<Measure, "aqi">; name: string; full: string }[]
   { key: "ozone", name: "O₃", full: "Ozone" },
 ];
 
-function Scale({ v, m, ticks = false }: { v: number; m: Measure; ticks?: boolean }) {
+function Scale({ v, m, ticks = false }: { v: number | null; m: Measure; ticks?: boolean }) {
   return (
     <div className="ad-scale">
       <div className="aq-scale" aria-hidden="true">
         {BANDS.map((x) => <i key={x.name} style={{ background: x.color }} />)}
-        <em style={{ left: `${scalePos(v, m) * 100}%` }} />
+        {v != null && <em style={{ left: `${scalePos(v, m) * 100}%` }} />}
       </div>
       {ticks && (
         <div className="ad-ticks" aria-hidden="true">
@@ -30,10 +30,10 @@ function Scale({ v, m, ticks = false }: { v: number; m: Measure; ticks?: boolean
   );
 }
 
-const pfmt = (v: number) => fmt(v, v < 10 ? 1 : 0);
+const pfmt = (v: number | null) => fmt(v, v != null && v < 10 ? 1 : 0);
 
 export default function AirDetail({ air, nowIso, onBack }: { air: Air; nowIso: string; onBack: () => void }) {
-  const c = air.current, b = band(c.european_aqi), info = BANDS[b];
+  const c = air.current, info = c.european_aqi == null ? null : BANDS[band(c.european_aqi)];
   return (
     <main className="air-view" aria-label="Air quality details">
       <div className="ad-head">
@@ -47,25 +47,25 @@ export default function AirDetail({ air, nowIso, onBack }: { air: Air; nowIso: s
       <div className="ad-main">
         <section className="ad-index" aria-label="European air quality index">
           <p className="ad-band">
-            <span className="swatch" style={{ background: info.color }} aria-hidden="true" />
-            {info.name}
+            {info && <span className="swatch" style={{ background: info.color }} aria-hidden="true" />}
+            {info?.name ?? "No reading"}
           </p>
           <p className="ad-value">European index <b>{fmt(c.european_aqi)}</b></p>
-          <p className="ad-advice">{info.advice}</p>
+          <p className="ad-advice">{info?.advice ?? "No air quality index right now."}</p>
           <Scale v={c.european_aqi} m="aqi" ticks />
           <p className="ad-note">Lower is better. The index follows whichever pollutant is worst right now.</p>
         </section>
 
         <section className="ad-pols" aria-label="Pollutants">
           {POLLUTANTS.map((p) => {
-            const v = c[p.key], pb = BANDS[band(v, p.key)];
+            const v = c[p.key], pb = v == null ? null : BANDS[band(v, p.key)];
             return (
               <div className="pol" key={p.key}>
                 <p className="pol-name">{p.name}<span>{p.full}</span></p>
                 <p className="pol-value">{pfmt(v)}<span>µg/m³</span></p>
                 <div className="pol-scale">
                   <Scale v={v} m={p.key} />
-                  <p className="pol-band"><span className="swatch" style={{ background: pb.color }} aria-hidden="true" />{pb.name}</p>
+                  <p className="pol-band">{pb && <span className="swatch" style={{ background: pb.color }} aria-hidden="true" />}{pb?.name ?? "No reading"}</p>
                 </div>
               </div>
             );

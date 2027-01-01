@@ -11,6 +11,7 @@ import { AirTile, HomeTile, SunTile } from "./components/Tiles";
 import AirDetail from "./components/AirDetail";
 import TapLog from "./components/TapLog";
 import { press } from "./lib/press";
+import Boundary from "./components/Boundary";
 import Advanced from "./components/Advanced";
 import SkyView from "./components/SkyView";
 import Hero from "./components/Hero";
@@ -91,6 +92,11 @@ export default function App() {
           <p className="date">{dateFmt.format(now)}<span>{PLACE}</span></p>
         </header>
 
+        {/* if one screen fails to draw, the clock and × stay; new data or another screen tries again */}
+        <Boundary
+          retryOn={`${view} ${weather.updatedAt?.getTime()} ${air.updatedAt?.getTime()}`}
+          fallback={<main className="waiting">Something went wrong showing this screen. Trying again when new data arrives.</main>}
+        >
         {!w ? (
           <main className="waiting">
             {weather.failing ? "Can't reach the forecast service. Trying again every minute." : "Loading the forecast…"}
@@ -117,6 +123,7 @@ export default function App() {
             </footer>
           </div>
         )}
+        </Boundary>
 
         <p className={failing.length ? "status status-err" : "status"}>
           {failing.length
