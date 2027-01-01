@@ -3,8 +3,8 @@
 Entrance screen for the house: a full-screen web page on a Raspberry Pi 5
 (`rpi0`, 192.168.1.132) running Chromium in kiosk mode.
 
-Today it shows the clock, weather and air quality for Greenwich, using the
-free Open-Meteo APIs. Later it will also show data from Home Assistant,
+Today it shows the clock, weather and air quality for the place set in
+`app/.env.local`, using the free Open-Meteo APIs. Later it will also show data from Home Assistant,
 running on a separate server.
 
 ## Layout
@@ -14,7 +14,6 @@ running on a separate server.
 | `app/` | The screen: React, TypeScript and Vite | built into `~/kiosk/index.html` |
 | `kiosk/kiosk.sh` | Starts Chromium full screen and restarts it if it exits | `~/kiosk/kiosk.sh` |
 | `kiosk/autostart` | labwc autostart entry that runs `kiosk.sh` at login | `~/.config/labwc/autostart` |
-| `kiosk/legacy.html` | The earlier single-file wall screen, kept for reference | — |
 | `deploy.sh` | Builds the app, copies it to the Pi and reloads the screen | — |
 
 The build is a single self-contained `index.html` (fonts and code inlined),
@@ -25,6 +24,7 @@ The Pi needs no Node.js.
 
 ```sh
 cd app
+cp .env.example .env.local   # then set your own place; git ignores this file
 npm install
 npm run dev            # live preview at http://localhost:5173
 ```
