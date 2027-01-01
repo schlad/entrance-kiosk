@@ -53,7 +53,7 @@ export default function AirDetail({ air, nowIso, onBack }: { air: Air; nowIso: s
           <p className="ad-value">European index <b>{fmt(c.european_aqi)}</b></p>
           <p className="ad-advice">{info?.advice ?? "No air quality index right now."}</p>
           <Scale v={c.european_aqi} m="aqi" ticks />
-          <p className="ad-note">Lower is better. The index follows whichever pollutant is worst right now.</p>
+          <p className="ad-note">Lower is better. The worst pollutant sets the index.</p>
         </section>
 
         <section className="ad-pols" aria-label="Pollutants">
