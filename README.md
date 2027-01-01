@@ -64,3 +64,7 @@ To put it on the screen:
 - Add a Home Assistant section that reads sensors through the Home Assistant
   REST or WebSocket API with a long-lived access token. Keep the token in
   `kiosk/config.local.js`, which git ignores.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
