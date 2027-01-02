@@ -17,6 +17,12 @@ fi
 # The build is one self-contained file; the Pi opens it as ~/kiosk/index.html.
 scp "$ROOT/app/dist/index.html" "$PI:kiosk/index.html"
 
+# The Home Assistant settings hold a token: readable only by the Pi's own user.
+if [ -e "$ROOT/kiosk/config.local.js" ]; then
+    ssh "$PI" 'umask 077; cat > kiosk/config.local.js.new && mv kiosk/config.local.js.new kiosk/config.local.js' \
+        < "$ROOT/kiosk/config.local.js"
+fi
+
 if [ "${1:-}" = "--all" ]; then
     scp "$ROOT/kiosk/kiosk.sh" "$PI:kiosk/kiosk.sh"
     scp "$ROOT/kiosk/autostart" "$PI:.config/labwc/autostart"

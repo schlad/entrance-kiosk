@@ -14,6 +14,7 @@ running on a separate server.
 | `app/` | The screen: React, TypeScript and Vite | built into `~/kiosk/index.html` |
 | `kiosk/kiosk.sh` | Starts Chromium full screen and restarts it if it exits | `~/kiosk/kiosk.sh` |
 | `kiosk/autostart` | labwc autostart entry that runs `kiosk.sh` at login | `~/.config/labwc/autostart` |
+| `kiosk/config.example.js` | Template for `config.local.js`, the Home Assistant address, token and rooms | `~/kiosk/config.local.js` |
 | `deploy.sh` | Builds the app, copies it to the Pi and reloads the screen | — |
 
 The build is a single self-contained `index.html` (fonts and code inlined),
@@ -36,7 +37,7 @@ the window height.
 To put it on the screen:
 
 ```sh
-./deploy.sh            # build, copy and reload the screen
+./deploy.sh            # build, copy (with config.local.js, if any) and reload the screen
 ./deploy.sh --all      # also copy kiosk.sh and the autostart file
 ```
 
