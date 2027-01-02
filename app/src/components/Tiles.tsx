@@ -1,7 +1,9 @@
 import { press } from "../lib/press";
 import type { Air, Weather } from "../lib/openMeteo";
 import { BANDS, band, scalePos } from "../lib/air";
-import { hhmm, minutes } from "../lib/time";
+import { clockFmt, hhmm, minutes } from "../lib/time";
+import { HOME } from "../config";
+import { readingText, type Home } from "../lib/homeAssistant";
 import { fmt } from "../lib/weather";
 
 export function AirTile({ air, onOpen }: { air: Air | null; onOpen: () => void }) {
@@ -47,23 +49,34 @@ export function SunTile({ w }: { w: Weather }) {
   );
 }
 
-/**
- * Placeholder until Home Assistant is connected: the values are samples and say so.
- * Never put a lock or alarm here: someone at the door could believe it.
- */
+/** Shown until Home Assistant is set up; the tile says that these are samples. */
 const SAMPLE = [
   { name: "Living room", value: "21.5°" },
   { name: "Bedroom", value: "19.0°" },
 ];
 
-export function HomeTile() {
+const since = (d: Date | null) => (d ? ` Values from ${clockFmt.format(d)}.` : "");
+
+/** Never put a lock or alarm here: someone at the door could believe it. */
+export function HomeTile({ home }: { home: Home | null }) {
+  const rows = home && HOME
+    ? HOME.rooms.map((r) => ({ name: r.name, value: readingText(home.readings[r.entity]) }))
+    : SAMPLE;
+  const any = rows.some((x) => x.value != null);
+  const note = !home ? "Connect Home Assistant to see your own rooms."
+    : home.status === "connecting" ? "Connecting to Home Assistant…"
+    : home.status === "refused" ? "Home Assistant refused the access token."
+    : home.status === "lost" ? `Can't reach Home Assistant, trying again.${any ? since(home.lostAt) : ""}`
+    : null;
   return (
     <section className="tile tile-home" aria-label="Home">
-      <h2>Home <span className="sample">Sample values</span></h2>
-      <ul className="home-list">
-        {SAMPLE.map((x) => <li key={x.name}><span>{x.name}</span><b>{x.value}</b></li>)}
-      </ul>
-      <p className="tile-note">Connect Home Assistant to see your own rooms.</p>
+      <h2>Home {!home && <span className="sample">Sample values</span>}</h2>
+      {(any || home?.status === "live") && (
+        <ul className="home-list">
+          {rows.map((x) => <li key={x.name}><span>{x.name}</span>{x.value != null ? <b>{x.value}</b> : <span className="no-reading">No reading</span>}</li>)}
+        </ul>
+      )}
+      {note && <p className="tile-note">{note}</p>}
     </section>
   );
 }

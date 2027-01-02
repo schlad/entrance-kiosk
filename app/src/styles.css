@@ -436,6 +436,7 @@ body.idle { cursor: none; }
   line-height: 1.45;
 }
 .home-list b { font-weight: 600; }
+.home-list .no-reading { color: var(--muted); }
 
 .status {
   font-size: 1rem;

@@ -4,8 +4,8 @@ Entrance screen for the house: a full-screen web page on a Raspberry Pi 5
 running Chromium in kiosk mode.
 
 Today it shows the clock, weather and air quality for the place set in
-`app/.env.local`, using the free Open-Meteo APIs. Later it will also show data from Home Assistant,
-running on a separate server.
+`app/.env.local`, using the free Open-Meteo APIs, and room sensors from Home
+Assistant, running on a separate server.
 
 ## Layout
 
@@ -52,7 +52,20 @@ To put it on the screen:
   day to see its hours in the chart; tap Today, or wait a minute, to go back.
 - One type family, Schibsted Grotesk, bundled so the screen works offline.
 - The Home section shows sample values, marked as such, until Home Assistant
-  is connected.
+  is connected. If the connection drops, it keeps the last values and says
+  from when they are.
+
+## Home Assistant
+
+1. In Home Assistant, add a user without administrator rights for the screen,
+   log in as that user and create a long-lived access token in its profile.
+2. `cp kiosk/config.example.js kiosk/config.local.js`, then fill in the
+   address, the token and up to three sensors.
+3. `./deploy.sh`
+
+The token can read everything in Home Assistant and control devices, so delete
+it there if the Pi is ever lost. The page uses the WebSocket API, because the
+REST API refuses pages opened from `file://` unless told otherwise.
 
 ## Kiosk controls (on the Pi)
 
@@ -63,9 +76,6 @@ To put it on the screen:
 
 - Split the page into sections (clock, weather, air quality, home) that each
   fetch their own data.
-- Add a Home Assistant section that reads sensors through the Home Assistant
-  REST or WebSocket API with a long-lived access token. Keep the token in
-  `kiosk/config.local.js`, which git ignores.
 
 ## Licence
 

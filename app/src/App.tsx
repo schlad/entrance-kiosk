@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PLACE } from "./config";
 import { AIR_URL, WEATHER_URL, useFeed, useNow, type Air, type Weather } from "./lib/openMeteo";
+import { useHome } from "./lib/homeAssistant";
 import { SKIES, skyFor } from "./lib/sky";
 import { clockFmt, dateFmt, localIso } from "./lib/time";
 import { describe } from "./lib/weather";
@@ -29,6 +30,7 @@ export default function App() {
   const now = useNow();
   const weather = useFeed<Weather>(WEATHER_URL);
   const air = useFeed<Air>(AIR_URL);
+  const home = useHome();
   const w = weather.data;
   const nowIso = localIso(now);
 
@@ -122,7 +124,7 @@ export default function App() {
             <footer className="tiles">
               <AirTile air={air.data} onOpen={() => open("air")} />
               <SunTile w={w} />
-              <HomeTile />
+              <HomeTile home={home} />
             </footer>
           </div>
         )}
