@@ -70,6 +70,12 @@ export default function App() {
   const failing = [weather.failing && "forecast", air.failing && "air quality"].filter(Boolean);
   const updated = weather.updatedAt ? clockFmt.format(weather.updatedAt) : null;
 
+  const waiting = (
+    <main className="waiting">
+      {weather.failing ? "Can't reach the forecast service. Trying again every minute." : "Loading the forecast…"}
+    </main>
+  );
+
   return (
     <>
       <div className="sky" aria-hidden="true">
@@ -102,18 +108,23 @@ export default function App() {
           retryOn={`${view} ${weather.updatedAt?.getTime()} ${air.updatedAt?.getTime()}`}
           fallback={<main className="waiting">Something went wrong showing this screen. Trying again when new data arrives.</main>}
         >
-        {!w ? (
-          <main className="waiting">
-            {weather.failing ? "Can't reach the forecast service. Trying again every minute." : "Loading the forecast…"}
-          </main>
-        ) : view === "sky" ? (
+        {view === "air" && air.data ? (
+          <AirDetail key="air" air={air.data} nowIso={nowIso} onBack={back} />
+        ) : !w && view === "home" ? (
+          // the rooms come from inside the house, so they show without internet too
+          <div className="home-view no-forecast" key="home">
+            {waiting}
+            <footer className="tiles">
+              <AirTile air={air.data} onOpen={() => open("air")} />
+              <HomeTile home={home} />
+            </footer>
+          </div>
+        ) : !w ? waiting : view === "sky" ? (
           <SkyView key="sky" w={w} now={now} onBack={back} />
         ) : view === "menu" ? (
           <Advanced key="menu" horizon={HORIZON} onBack={back} onOpen={open} />
         ) : view === "log" ? (
           <TapLog key="log" onBack={back} />
-        ) : view === "air" && air.data ? (
-          <AirDetail key="air" air={air.data} nowIso={nowIso} onBack={back} />
         ) : (
           <div className="home-view" key="home">
             <main className="middle">
